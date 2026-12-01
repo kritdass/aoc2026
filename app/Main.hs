@@ -1,0 +1,30 @@
+module Main where
+
+import Data.IntMap.Lazy (IntMap)
+import qualified Data.IntMap.Lazy as M
+import System.Environment (getArgs)
+
+printDay :: Int -> IO () -> IO ()
+printDay day f = do
+    let header = "Day " ++ show day
+    putStrLn header
+    putStrLn $ replicate (length header) '-'
+    f
+    putStrLn ""
+
+days :: IntMap (IO ())
+days =
+    M.fromList . zip [1 ..] $
+        [ ]
+
+main :: IO ()
+main = do
+    args <- getArgs
+    case args of
+        [] -> sequence_ $ M.mapWithKey printDay days
+        [d] -> do
+            let dayNum = read d
+            case M.lookup dayNum days of
+                Just action -> printDay dayNum action
+                Nothing -> putStrLn $ "Day " ++ d ++ " not found."
+        _ -> error "Too many arguments given"
