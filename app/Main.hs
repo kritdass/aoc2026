@@ -3,6 +3,7 @@ module Main where
 import Data.IntMap.Lazy (IntMap)
 import qualified Data.IntMap.Lazy as M
 import DayOne (dayOne)
+import DayThree (dayThree)
 import DayTwo (dayTwo)
 import System.Environment (getArgs)
 
@@ -17,7 +18,7 @@ printDay day f = do
 days :: IntMap (IO ())
 days =
     M.fromList . zip [1 ..] $
-        [dayOne, dayTwo]
+        [dayOne, dayTwo, dayThree]
 
 main :: IO ()
 main = do
