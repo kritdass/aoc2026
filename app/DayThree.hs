@@ -1,22 +1,15 @@
 module DayThree where
 
-import Data.List
 import Data.Set (Set)
 import qualified Data.Set as Set
 
 type Point = (Int, Int)
 type Square = (Point, Point, Point, Point)
 
-sortSquare :: Square -> Square
-sortSquare (a, b, c, d) =
-    case sort [a, b, c, d] of
-        [a', b', c', d'] -> (a', b', c', d')
-        _ -> error "Impossible"
-
-countSquaresWith :: (Point -> Point -> [(Point, Point)]) -> Set Point -> Int
-countSquaresWith corners trees =
-    Set.size . Set.fromList $
-        [ sortSquare (a, b, c, d)
+countSquaresWith :: Int -> (Point -> Point -> [(Point, Point)]) -> Set Point -> Int
+countSquaresWith k corners trees =
+    (`div` k) . length $
+        [ ()
         | a <- trees'
         , b <- trees'
         , a < b
@@ -53,10 +46,10 @@ mapToTrees rows =
         ]
 
 partOne :: Set Point -> Int
-partOne = countSquaresWith corners1
+partOne = countSquaresWith 2 corners1
 
 partTwo :: Set Point -> Int
-partTwo = countSquaresWith corners2
+partTwo = countSquaresWith 4 corners2
 
 readInput :: IO (Set (Int, Int))
 readInput = do
