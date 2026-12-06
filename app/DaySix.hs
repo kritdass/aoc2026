@@ -7,6 +7,7 @@ import qualified Data.IntSet as IS
 import Data.List.Split (splitOn)
 
 type Graph = IntMap IntSet
+type Layout = IntMap (Int, Int)
 
 parseLine :: String -> Graph -> Graph
 parseLine line =
@@ -20,19 +21,6 @@ parseLine line =
                     : [IM.insertWith IS.union u (IS.singleton v) | u <- us]
         _ -> error "Invalid line"
 
-readInput :: IO Graph
-readInput = do
-    contents <- readFile "inputs/DaySix.txt"
-    pure $ foldl' (flip parseLine) IM.empty (lines contents)
-
-partOne :: Graph -> Int
-partOne graph
-    | IM.size graph == 1 = fst . IM.findMin $ graph
-    | otherwise = partOne inner
-  where
-    outer = IM.keysSet $ IM.filter ((<= 3) . IS.size) graph
-    inner = (IS.\\ outer) <$> IM.withoutKeys graph outer
-
 dists :: Graph -> Int -> IntMap Int
 dists graph start = bfs IM.empty (IS.singleton start) 0
   where
@@ -42,11 +30,14 @@ dists graph start = bfs IM.empty (IS.singleton start) 0
         | otherwise = bfs visited' frontier' dist'
       where
         visited' = visited <> IM.fromSet (const dist) frontier
-        frontier' = IS.foldMap (graph IM.!) frontier IS.\\ IM.keysSet visited'
+        frontier' =
+            IS.filter
+                (`IM.notMember` visited')
+                (IS.foldMap (graph IM.!) frontier)
         dist' = dist + 1
 
-layouts :: Graph -> [IntMap (Int, Int)]
-layouts graph =
+layouts :: Int -> Graph -> [Layout]
+layouts n graph =
     [ IM.intersectionWith coord fromA fromB
     | a <- corners
     , let fromA = dists graph a
@@ -55,14 +46,25 @@ layouts graph =
     , let fromB = dists graph b
     ]
   where
-    n = round . sqrt . (fromIntegral :: Int -> Double) . IM.size $ graph
     corners = IM.keys $ IM.filter ((== 2) . IS.size) graph
     coord da db = (x, da - x)
       where
         x = (da - db + n - 1) `div` 2
 
-partTwo :: Graph -> (Int, Int)
-partTwo graph = case candidates of
+readInput :: IO Graph
+readInput = do
+    contents <- readFile "inputs/DaySix.txt"
+    pure $ foldl' (flip parseLine) IM.empty (lines contents)
+
+partOne :: Int -> [Layout] -> Int
+partOne n ls = case ls of
+    layout : _ | [v] <- IM.keys (IM.filter (== (c, c)) layout) -> v
+    _ -> error "Could not find center"
+  where
+    c = (n - 1) `div` 2
+
+partTwo :: [Layout] -> (Int, Int)
+partTwo ls = case candidates of
     [x] -> x
     _ -> error "Coordinates could not be found"
   where
@@ -77,13 +79,15 @@ partTwo graph = case candidates of
 
     candidates =
         [ layout !@ 2026
-        | layout <- layouts graph
+        | layout <- ls
         , layout !@ 2 == (x2, y2)
         , layout !@ 3 == (x3, y3)
         ]
 
 daySix :: IO ()
 daySix = do
-    input <- readInput
-    putStrLn $ "Part One answer: " ++ show (partOne input)
-    putStrLn $ "Part Two answer: " ++ show (partTwo input)
+    graph <- readInput
+    let n = round . sqrt . (fromIntegral :: Int -> Double) . IM.size $ graph
+    let ls = layouts n graph
+    putStrLn $ "Part One answer: " ++ show (partOne n ls)
+    putStrLn $ "Part Two answer: " ++ show (partTwo ls)
