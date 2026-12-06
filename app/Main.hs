@@ -7,6 +7,7 @@ import DayFour (dayFour)
 import DayOne (dayOne)
 import DayThree (dayThree)
 import DayTwo (dayTwo)
+import DaySix (daySix)
 import System.Environment (getArgs)
 
 printDay :: Int -> IO () -> IO ()
@@ -20,7 +21,7 @@ printDay day f = do
 days :: IntMap (IO ())
 days =
     M.fromList . zip [1 ..] $
-        [dayOne, dayTwo, dayThree, dayFour, dayFive]
+        [dayOne, dayTwo, dayThree, dayFour, dayFive, daySix]
 
 main :: IO ()
 main = do
