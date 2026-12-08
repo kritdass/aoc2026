@@ -9,6 +9,7 @@ import DaySeven (daySeven)
 import DaySix (daySix)
 import DayThree (dayThree)
 import DayTwo (dayTwo)
+import DayEight (dayEight)
 import System.Environment (getArgs)
 
 printDay :: Int -> IO () -> IO ()
@@ -29,6 +30,7 @@ days =
         , dayFive
         , daySix
         , daySeven
+        , dayEight
         ]
 
 main :: IO ()
