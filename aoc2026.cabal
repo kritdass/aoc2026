@@ -21,6 +21,7 @@ executable aoc2026
         DaySeven
         DayEight
         DayNine
+        DayTen
     default-language: Haskell2010
     ghc-options:      -Wall
     build-depends:
